@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0
+
+Readability and control update.
+
+- The F8 menu uses noticeably larger text and a bigger window (760×720).
+- Fixed the menu losing its background and becoming unreadable after it was clicked or focused.
+- The `Statuses` tab now has two sliders: `Status strength` for how much every status button
+  adds, and `Mercy restores` for the share of the current status bar that Mercy clears
+  (100% = full wipe, 0% = wake up only).
+- Real and fake sky teleports now throw the scout 250–700 m up instead of a short hop.
+  The fake version still returns them to where they stood.
+- Author metadata is now **AvSGames**.
+
 ## 1.1.0
 
 Feature update.

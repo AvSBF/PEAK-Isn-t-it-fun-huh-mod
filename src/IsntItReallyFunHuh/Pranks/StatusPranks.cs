@@ -81,12 +81,21 @@ internal static class StatusPranks
         }
     }
 
-    /// <summary>Wakes the scout up and, when hosting, wipes their status bar.</summary>
+    /// <summary>How much of the current status bar the Mercy button removes: 1 = all of it.</summary>
+    public static float RestoreFraction { get; set; } = 1f;
+
+    /// <summary>Wakes the scout up and, when hosting, clears part of their status bar.</summary>
     public static void Mercy(Character target, float amount)
     {
         Rpc.Send(target, "RPCA_UnPassOut");
 
         if (!PhotonNetwork.IsMasterClient)
+        {
+            return;
+        }
+
+        float share = Mathf.Clamp01(RestoreFraction);
+        if (share <= 0f)
         {
             return;
         }
@@ -101,7 +110,7 @@ internal static class StatusPranks
             // would corrupt the host's own petrification. Skip it.
             data[i] = type == CharacterAfflictions.STATUSTYPE.Petrify
                 ? 0f
-                : -afflictions.GetCurrentStatus(type);
+                : -afflictions.GetCurrentStatus(type) * share;
         }
 
         try

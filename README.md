@@ -44,7 +44,8 @@ The menu has three parts:
 - **Targets** — `All but me`, `Everyone`, `Pick`, or `In front`.
   In pick mode, click one or more player chips. The counter shows how many will be hit.
   `In front` aims at whichever scout is under your crosshair (up to 40 m, in a narrow cone).
-- **Amount** — scales status strength, fall duration, launch force and prank duration.
+- **Amount** — scales status strength, fall duration, launch force and prank duration. The
+  `Statuses` tab has its own copy of it, plus a slider for how much `Mercy` restores.
 - **Tabs** — `Statuses`, `Pranks`, `Items`, `Spawns`, and the `Fun Director`.
 
 At the bottom there are two quick actions: `Random prank` (rolls a non-nasty prank from the
@@ -58,11 +59,14 @@ walk off a cliff mid-prank. Your scout does **not** become invulnerable.
 ### Tabs
 
 **Statuses** — poison, cold, heat, drowsiness, injury, hunger, spores, curse, chaos, mercy.
+Two sliders sit above the buttons: `Status strength` is how much every status adds,
+`Mercy restores` is the share of the current status bar the Mercy button removes
+(100% means a full wipe).
 
 **Pranks** — pass out, wake up, trip, launch, teleport to you, teleport to a random scout,
-real or fake sky teleport, chicken illusion and its cancel button, glue in place, unstick,
-destroy the held item, send the Scoutmaster after someone, call the Scoutmaster off, kill,
-petrify, zombify.
+real or fake sky teleport (250–700 m up; the fake one brings them back), chicken illusion and
+its cancel button, glue in place, unstick, destroy the held item, send the Scoutmaster after
+someone, call the Scoutmaster off, kill, petrify, zombify.
 
 **Items** — random gift, food, a balloon, a jetpack, or something explosive. Below the buttons
 is a searchable picker: type part of a name, click the item, then `Give to targets` to hand out
@@ -88,7 +92,8 @@ scout and a random prank, with optional nasty pranks and an option to include yo
 Some things are controlled by the lobby host in PEAK's networking:
 
 - **Zombify** only works if you are the host.
-- **Mercy** always wakes the target up, but only the host can also wipe their status bar.
+- **Mercy** always wakes the target up, but only the host can also clear their status bar.
+  The cleared share is set by the `Mercy restores` slider.
 
 Everything else is sent through RPCs that every client executes, so it works from any seat.
 
@@ -145,7 +150,7 @@ then filters who may be cannibalized, so only the chosen scouts turn into chicke
 
 ## Credits
 
-- **morluto** — idea, code and questionable sense of humor.
+- **AvSGames** — idea, code and questionable sense of humor.
 - PEAK and its modding community for the BepInEx template and tooling.
 
 Not affiliated with the PEAK developers. Use at your own risk, and be the kind of goblin

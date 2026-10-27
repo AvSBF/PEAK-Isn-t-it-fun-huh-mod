@@ -56,7 +56,7 @@ internal static class BodyPranks
     /// <summary>Very high teleport with no way back. Gravity does the rest.</summary>
     public static void WarpSkyReal(Character target, float amount)
     {
-        Vector3 point = target.Center + Vector3.up * PrankMath.Scale(amount, 100f, 300f);
+        Vector3 point = target.Center + Vector3.up * PrankMath.Scale(amount, 250f, 700f);
         Rpc.Send(target, "WarpPlayerRPC", point, true);
     }
 
@@ -64,7 +64,7 @@ internal static class BodyPranks
     public static void WarpSkyFake(Character target, float amount)
     {
         Vector3 origin = target.Center;
-        Vector3 point = origin + Vector3.up * PrankMath.Scale(amount, 100f, 300f);
+        Vector3 point = origin + Vector3.up * PrankMath.Scale(amount, 200f, 550f);
         Rpc.Send(target, "WarpPlayerRPC", point, true);
         Plugin.Instance.StartCoroutine(ReturnTo(target, origin, 1.4f));
     }

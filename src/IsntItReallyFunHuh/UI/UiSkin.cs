@@ -70,12 +70,19 @@ internal static class UiSkin
             padding = new RectOffset(0, 0, 0, 0),
             border = new RectOffset(0, 0, 0, 0),
             margin = new RectOffset(0, 0, 0, 0),
-            normal = { background = _background },
+            normal = { background = _background, textColor = Text },
+            hover = { background = _background, textColor = Text },
+            active = { background = _background, textColor = Text },
+            focused = { background = _background, textColor = Text },
+            onNormal = { background = _background, textColor = Text },
+            onHover = { background = _background, textColor = Text },
+            onActive = { background = _background, textColor = Text },
+            onFocused = { background = _background, textColor = Text },
         };
 
         Title = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 22,
+            fontSize = 26,
             fontStyle = FontStyle.Bold,
             richText = true,
             normal = { textColor = Text },
@@ -83,14 +90,14 @@ internal static class UiSkin
 
         Subtitle = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 11,
+            fontSize = 13,
             richText = true,
             normal = { textColor = Muted },
         };
 
         Section = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 14,
+            fontSize = 17,
             fontStyle = FontStyle.Bold,
             richText = true,
             normal = { textColor = Text },
@@ -98,7 +105,7 @@ internal static class UiSkin
 
         Label = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 12,
+            fontSize = 14,
             richText = true,
             alignment = TextAnchor.MiddleLeft,
             normal = { textColor = Text },
@@ -106,7 +113,7 @@ internal static class UiSkin
 
         Small = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 10,
+            fontSize = 12,
             richText = true,
             alignment = TextAnchor.MiddleLeft,
             normal = { textColor = Muted },
@@ -114,24 +121,24 @@ internal static class UiSkin
 
         Hint = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 11,
+            fontSize = 13,
             richText = true,
             wordWrap = true,
             normal = { textColor = Muted },
         };
 
-        Tab = ButtonStyle(_panel, _panelHover, Muted, 12, FontStyle.Bold);
-        TabActive = ButtonStyle(_accentDim, _accentDim, Text, 12, FontStyle.Bold);
-        Button = ButtonStyle(_panel, _panelHover, Text, 12, FontStyle.Normal);
-        ButtonHover = ButtonStyle(_panelHover, _panelHover, Text, 12, FontStyle.Normal);
-        ButtonDisabled = ButtonStyle(_panel, _panel, new Color(0.40f, 0.36f, 0.41f), 12, FontStyle.Normal);
-        Danger = ButtonStyle(_danger, _accentDim, new Color(0.96f, 0.74f, 0.70f), 12, FontStyle.Normal);
-        Chip = ButtonStyle(_panel, _panelHover, Text, 11, FontStyle.Normal);
-        ChipOn = ButtonStyle(_chipOn, _chipOn, Text, 11, FontStyle.Bold);
+        Tab = ButtonStyle(_panel, _panelHover, Muted, 14, FontStyle.Bold);
+        TabActive = ButtonStyle(_accentDim, _accentDim, Text, 14, FontStyle.Bold);
+        Button = ButtonStyle(_panel, _panelHover, Text, 14, FontStyle.Normal);
+        ButtonHover = ButtonStyle(_panelHover, _panelHover, Text, 14, FontStyle.Normal);
+        ButtonDisabled = ButtonStyle(_panel, _panel, new Color(0.40f, 0.36f, 0.41f), 14, FontStyle.Normal);
+        Danger = ButtonStyle(_danger, _accentDim, new Color(0.96f, 0.74f, 0.70f), 14, FontStyle.Normal);
+        Chip = ButtonStyle(_panel, _panelHover, Text, 13, FontStyle.Normal);
+        ChipOn = ButtonStyle(_chipOn, _chipOn, Text, 13, FontStyle.Bold);
 
         Field = new GUIStyle(GUI.skin.textField)
         {
-            fontSize = 11,
+            fontSize = 13,
             alignment = TextAnchor.MiddleLeft,
             border = new RectOffset(0, 0, 0, 0),
             padding = new RectOffset(8, 8, 4, 4),
@@ -140,6 +147,10 @@ internal static class UiSkin
             hover = { background = _panelHover, textColor = Text },
             active = { background = _panelHover, textColor = Text },
             focused = { background = _panelHover, textColor = Text },
+            onNormal = { background = _panel, textColor = Text },
+            onHover = { background = _panelHover, textColor = Text },
+            onActive = { background = _panelHover, textColor = Text },
+            onFocused = { background = _panelHover, textColor = Text },
         };
 
         if (_font != null)

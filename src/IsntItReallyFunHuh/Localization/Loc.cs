@@ -52,7 +52,10 @@ internal static class Loc
         ["prank.chaos"] = "Random chaos",
         ["prank.chaos.hint"] = "Everything at once. The house always wins.",
         ["prank.mercy"] = "Mercy",
-        ["prank.mercy.hint"] = "Wakes them up. Hosts also wipe the whole status bar.",
+        ["prank.mercy.hint"] = "Wakes them up. Hosts also clear the share set below.",
+        ["status.amount"] = "Status strength: {0}%",
+        ["status.restore"] = "Mercy restores: {0}%",
+        ["status.hint"] = "Strength is how much every status button adds. Mercy removes that share of whatever is on the scout right now.",
 
         // Body pranks
         ["prank.ragdoll"] = "Have a rest",

@@ -4,7 +4,10 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>morluto.IsntItReallyFunHuh</AssemblyName>
     <AssemblyTitle>Isn't it really fun, huh?</AssemblyTitle>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
+    <Authors>AvSGames</Authors>
+    <Company>AvSGames</Company>
+    <Product>Isn't it really fun, huh?</Product>
   </PropertyGroup>
 
   <!-- ThunderPipe properties -->

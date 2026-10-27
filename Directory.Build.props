@@ -11,7 +11,7 @@
 
   <!-- Shared Thunderstore metadata -->
   <PropertyGroup>
-    <ThunderstoreTeam>morluto</ThunderstoreTeam>
+    <ThunderstoreTeam>AvSGames</ThunderstoreTeam>
     <!-- TODO: Add a link to your mod repository here (optional) -->
     <RepositoryUrl></RepositoryUrl>
   </PropertyGroup>

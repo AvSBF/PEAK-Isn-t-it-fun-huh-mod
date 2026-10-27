@@ -9,8 +9,8 @@ namespace IsntItReallyFunHuh.UI;
 
 internal sealed class FunWindow
 {
-    private const float Width = 660f;
-    private const float Height = 652f;
+    private const float Width = 760f;
+    private const float Height = 720f;
     private const int WindowId = 0x46554E;
 
     private Rect _rect = new(80f, 60f, Width, Height);
@@ -19,6 +19,7 @@ internal sealed class FunWindow
     private TargetMode _mode = TargetMode.AllButMe;
     private readonly HashSet<int> _picked = new();
     private float _amount = 0.45f;
+    private float _restoreFraction = 1f;
     private string _hoverHint = string.Empty;
     private string _notice = string.Empty;
     private float _noticeUntil;
@@ -61,6 +62,7 @@ internal sealed class FunWindow
     {
         IsOpen = true;
         _closedFrame = -1;
+        StatusPranks.RestoreFraction = _restoreFraction;
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
         CenterIfOffscreen();
@@ -165,7 +167,7 @@ internal sealed class FunWindow
 
         GUILayout.EndArea();
 
-        GUI.DragWindow(new Rect(0f, 0f, Width, 66f));
+        GUI.DragWindow(new Rect(0f, 0f, Width, 76f));
     }
 
     private void DrawHeader()
@@ -182,7 +184,7 @@ internal sealed class FunWindow
         GUILayout.BeginVertical();
         GUILayout.Space(4f);
         GUILayout.Label(Localization.Loc.Format("window.close_hint", Plugin.Settings.ToggleKey.Value),
-            UiSkin.Small, GUILayout.Width(190f));
+            UiSkin.Small, GUILayout.Width(240f));
         GUILayout.EndVertical();
 
         GUILayout.EndHorizontal();
@@ -194,32 +196,32 @@ internal sealed class FunWindow
 
         GUILayout.BeginHorizontal();
 
-        GUILayout.Label(Localization.Loc.Get("window.targets"), UiSkin.Label, GUILayout.Width(64f));
+        GUILayout.Label(Localization.Loc.Get("window.targets"), UiSkin.Label, GUILayout.Width(70f));
 
         if (GUILayout.Button(Localization.Loc.Get("window.target.all_but_me"),
                 _mode.Id == TargetMode.AllButMe.Id ? UiSkin.TabActive : UiSkin.Tab,
-                GUILayout.Height(26f), GUILayout.Width(100f)))
+                GUILayout.Height(32f), GUILayout.Width(118f)))
         {
             _mode = TargetMode.AllButMe;
         }
 
         if (GUILayout.Button(Localization.Loc.Get("window.target.everyone"),
                 _mode.Id == TargetMode.Everyone.Id ? UiSkin.TabActive : UiSkin.Tab,
-                GUILayout.Height(26f), GUILayout.Width(88f)))
+                GUILayout.Height(32f), GUILayout.Width(104f)))
         {
             _mode = TargetMode.Everyone;
         }
 
         if (GUILayout.Button(Localization.Loc.Get("window.target.pick"),
                 _mode.NeedsPick ? UiSkin.TabActive : UiSkin.Tab,
-                GUILayout.Height(26f), GUILayout.Width(70f)))
+                GUILayout.Height(32f), GUILayout.Width(84f)))
         {
             _mode = TargetMode.Picked;
         }
 
         if (GUILayout.Button(Localization.Loc.Get("window.target.aim"),
                 _mode.Id == TargetMode.Aimed.Id ? UiSkin.TabActive : UiSkin.Tab,
-                GUILayout.Height(26f), GUILayout.Width(92f)))
+                GUILayout.Height(32f), GUILayout.Width(104f)))
         {
             _mode = TargetMode.Aimed;
         }
@@ -230,7 +232,7 @@ internal sealed class FunWindow
         string countText = _mode.Id == TargetMode.Aimed.Id && count == 0
             ? Localization.Loc.Get("window.target.aim_none")
             : Localization.Loc.Format("window.target.count", count);
-        GUILayout.Label(countText, UiSkin.Small, GUILayout.Width(112f));
+        GUILayout.Label(countText, UiSkin.Small, GUILayout.Width(130f));
 
         GUILayout.EndHorizontal();
     }
@@ -245,7 +247,7 @@ internal sealed class FunWindow
         }
 
         GUILayout.BeginHorizontal();
-        GUILayout.Space(64f);
+        GUILayout.Space(70f);
 
         foreach (Character player in players)
         {
@@ -273,7 +275,7 @@ internal sealed class FunWindow
             string label = $"<color=#{hex}>●</color> {name}";
 
             if (GUILayout.Button(label, selected ? UiSkin.ChipOn : UiSkin.Chip,
-                    GUILayout.Height(24f), GUILayout.Width(140f)))
+                    GUILayout.Height(28f), GUILayout.Width(160f)))
             {
                 if (!_mode.NeedsPick)
                 {
@@ -309,7 +311,7 @@ internal sealed class FunWindow
     private void TabButton(PrankTab tab, string key)
     {
         if (GUILayout.Button(Localization.Loc.Get(key), _tab == tab ? UiSkin.TabActive : UiSkin.Tab,
-                GUILayout.Height(28f), GUILayout.Width(118f)))
+                GUILayout.Height(34f), GUILayout.Width(132f)))
         {
             _tab = tab;
             _scroll = Vector2.zero;
@@ -319,6 +321,11 @@ internal sealed class FunWindow
 
     private void DrawPrankGrid()
     {
+        if (_tab == PrankTab.Status)
+        {
+            DrawStatusControls();
+        }
+
         if (_tab == PrankTab.Prank && ChickenPranks.IsActive)
         {
             GUILayout.Space(4f);
@@ -339,7 +346,7 @@ internal sealed class FunWindow
             else
             {
                 GUILayout.Space(4f);
-                GUILayout.Box(GUIContent.none, GUIStyle.none, GUILayout.Height(52f), GUILayout.ExpandWidth(true));
+                GUILayout.Box(GUIContent.none, GUIStyle.none, GUILayout.Height(62f), GUILayout.ExpandWidth(true));
             }
 
             GUILayout.EndHorizontal();
@@ -352,6 +359,27 @@ internal sealed class FunWindow
 
         GUILayout.Space(6f);
         GUILayout.Label(Localization.Loc.Get("window.hint_nasty"), UiSkin.Small);
+    }
+
+    /// <summary>Status strength and the share the Mercy button restores, right where they are used.</summary>
+    private void DrawStatusControls()
+    {
+        GUILayout.Space(4f);
+
+        GUILayout.Label(Localization.Loc.Format("status.amount", Mathf.RoundToInt(_amount * 100f)),
+            UiSkin.Label);
+        float amount = GUILayout.HorizontalSlider(_amount, 0.05f, 1f, GUILayout.Height(22f));
+        _amount = Mathf.Clamp(Mathf.Round(amount / 0.05f) * 0.05f, 0.05f, 1f);
+
+        GUILayout.Label(
+            Localization.Loc.Format("status.restore", Mathf.RoundToInt(_restoreFraction * 100f)),
+            UiSkin.Label);
+        float restore = GUILayout.HorizontalSlider(_restoreFraction, 0f, 1f, GUILayout.Height(22f));
+        _restoreFraction = Mathf.Clamp(Mathf.Round(restore / 0.05f) * 0.05f, 0f, 1f);
+        StatusPranks.RestoreFraction = _restoreFraction;
+
+        GUILayout.Label(Localization.Loc.Get("status.hint"), UiSkin.Hint);
+        GUILayout.Space(2f);
     }
 
     private void DrawPrankButton(Prank prank)
@@ -369,7 +397,7 @@ internal sealed class FunWindow
                     : UiSkin.Button;
 
         if (GUILayout.Button(new GUIContent(label, prank.Hint), style,
-                GUILayout.Height(52f), GUILayout.ExpandWidth(true)))
+                GUILayout.Height(62f), GUILayout.ExpandWidth(true)))
         {
             OnPrankClicked(prank);
         }
@@ -398,7 +426,7 @@ internal sealed class FunWindow
             : Localization.Loc.Get("window.off");
 
         if (GUILayout.Button(state, settings.DirectorEnabled.Value ? UiSkin.TabActive : UiSkin.Tab,
-                GUILayout.Height(30f), GUILayout.Width(180f)))
+                GUILayout.Height(36f), GUILayout.Width(200f)))
         {
             settings.DirectorEnabled.Value = !settings.DirectorEnabled.Value;
             Plugin.Director.ResetTimer();
@@ -408,19 +436,20 @@ internal sealed class FunWindow
         GUILayout.Label(Localization.Loc.Format("director.interval", settings.DirectorInterval.Value),
             UiSkin.Label);
 
-        float interval = GUILayout.HorizontalSlider(settings.DirectorInterval.Value, 15f, 300f);
+        float interval = GUILayout.HorizontalSlider(settings.DirectorInterval.Value, 15f, 300f,
+            GUILayout.Height(22f));
         settings.DirectorInterval.Value = Mathf.Round(interval / 5f) * 5f;
 
         GUILayout.Space(8f);
 
         bool includeMe = GUILayout.Toggle(settings.DirectorTargetsMe.Value,
-            Localization.Loc.Get("director.targets_me"), UiSkin.Chip, GUILayout.Height(26f),
-            GUILayout.Width(220f));
+            Localization.Loc.Get("director.targets_me"), UiSkin.Chip, GUILayout.Height(32f),
+            GUILayout.Width(240f));
         settings.DirectorTargetsMe.Value = includeMe;
 
         bool nasty = GUILayout.Toggle(settings.DirectorUseNastyPranks.Value,
-            Localization.Loc.Get("director.nasty"), UiSkin.Chip, GUILayout.Height(26f),
-            GUILayout.Width(240f));
+            Localization.Loc.Get("director.nasty"), UiSkin.Chip, GUILayout.Height(32f),
+            GUILayout.Width(260f));
         settings.DirectorUseNastyPranks.Value = nasty;
 
         GUILayout.Space(10f);
@@ -433,7 +462,7 @@ internal sealed class FunWindow
 
         GUILayout.Space(10f);
         if (GUILayout.Button(Localization.Loc.Get("director.now"), UiSkin.Danger,
-                GUILayout.Height(40f), GUILayout.Width(220f)))
+                GUILayout.Height(46f), GUILayout.Width(240f)))
         {
             Plugin.Director.FireNow();
         }
@@ -449,7 +478,7 @@ internal sealed class FunWindow
         GUILayout.Label(Localization.Loc.Get("spawn.scoutmaster"), UiSkin.Label);
 
         GUILayout.BeginHorizontal();
-        GUILayout.Label(Localization.Loc.Get("spawn.side"), UiSkin.Small, GUILayout.Width(82f));
+        GUILayout.Label(Localization.Loc.Get("spawn.side"), UiSkin.Small, GUILayout.Width(90f));
         SideButton(SpawnSide.Front, "spawn.side.front");
         SideButton(SpawnSide.Behind, "spawn.side.behind");
         SideButton(SpawnSide.Left, "spawn.side.left");
@@ -461,7 +490,7 @@ internal sealed class FunWindow
         BehaviourRow(ref _scoutmasterLive);
 
         if (GUILayout.Button(Localization.Loc.Get("spawn.scoutmaster.button"), UiSkin.Button,
-                GUILayout.Height(30f)))
+                GUILayout.Height(36f)))
         {
             SpawnScoutmasters();
         }
@@ -473,7 +502,7 @@ internal sealed class FunWindow
         BehaviourRow(ref _zombieLive);
 
         if (GUILayout.Button(Localization.Loc.Get("spawn.zombies.button"), UiSkin.Button,
-                GUILayout.Height(30f)))
+                GUILayout.Height(36f)))
         {
             SpawnZombies();
         }
@@ -484,7 +513,7 @@ internal sealed class FunWindow
         RadiusSlider(ref _skeletonRadius);
 
         if (GUILayout.Button(Localization.Loc.Get("spawn.skeletons.button"), UiSkin.Button,
-                GUILayout.Height(30f)))
+                GUILayout.Height(36f)))
         {
             SpawnSkeletons();
         }
@@ -493,7 +522,7 @@ internal sealed class FunWindow
         GUILayout.Label(Localization.Loc.Format("spawn.spawned", SpawnPranks.Count), UiSkin.Small);
 
         if (GUILayout.Button(Localization.Loc.Get("spawn.cleanup.button"), UiSkin.Danger,
-                GUILayout.Height(28f), GUILayout.Width(250f)))
+                GUILayout.Height(34f), GUILayout.Width(270f)))
         {
             int removed = SpawnPranks.ClearAll();
             Notice(Localization.Loc.Format("spawn.cleared", removed));
@@ -515,10 +544,10 @@ internal sealed class FunWindow
         }
 
         GUILayout.BeginHorizontal();
-        GUILayout.Label(Localization.Loc.Get("items.filter"), UiSkin.Small, GUILayout.Width(96f));
-        _itemFilter = GUILayout.TextField(_itemFilter, UiSkin.Field, GUILayout.Height(22f));
+        GUILayout.Label(Localization.Loc.Get("items.filter"), UiSkin.Small, GUILayout.Width(108f));
+        _itemFilter = GUILayout.TextField(_itemFilter, UiSkin.Field, GUILayout.Height(28f));
         if (GUILayout.Button(Localization.Loc.Get("items.clear_filter"), UiSkin.Chip,
-                GUILayout.Height(22f), GUILayout.Width(56f)))
+                GUILayout.Height(28f), GUILayout.Width(72f)))
         {
             _itemFilter = string.Empty;
         }
@@ -533,7 +562,7 @@ internal sealed class FunWindow
         else
         {
             _itemScroll = GUILayout.BeginScrollView(_itemScroll, false, true, GUIStyle.none,
-                GUI.skin.verticalScrollbar, GUILayout.Height(104f));
+                GUI.skin.verticalScrollbar, GUILayout.Height(132f));
 
             const int columns = 3;
             for (int i = 0; i < matches.Count; i += columns)
@@ -545,7 +574,7 @@ internal sealed class FunWindow
                     if (index >= matches.Count)
                     {
                         GUILayout.Space(4f);
-                        GUILayout.Box(GUIContent.none, GUIStyle.none, GUILayout.Height(22f),
+                        GUILayout.Box(GUIContent.none, GUIStyle.none, GUILayout.Height(28f),
                             GUILayout.ExpandWidth(true));
                         continue;
                     }
@@ -553,7 +582,7 @@ internal sealed class FunWindow
                     string name = matches[index];
                     bool selected = string.Equals(name, _itemSelected, System.StringComparison.Ordinal);
                     if (GUILayout.Button(name, selected ? UiSkin.ChipOn : UiSkin.Chip,
-                            GUILayout.Height(22f), GUILayout.ExpandWidth(true)))
+                            GUILayout.Height(28f), GUILayout.ExpandWidth(true)))
                     {
                         _itemSelected = name;
                     }
@@ -575,7 +604,7 @@ internal sealed class FunWindow
 
         if (GUILayout.Button(Localization.Loc.Get("items.give"),
                 _itemSelected != null ? UiSkin.Button : UiSkin.ButtonDisabled,
-                GUILayout.Height(26f), GUILayout.Width(170f)))
+                GUILayout.Height(32f), GUILayout.Width(190f)))
         {
             GiveSelectedItem();
         }
@@ -587,7 +616,7 @@ internal sealed class FunWindow
     {
         if (GUILayout.Button(Localization.Loc.Get(key),
                 _spawnSide == side ? UiSkin.TabActive : UiSkin.Tab,
-                GUILayout.Height(24f), GUILayout.Width(78f)))
+                GUILayout.Height(30f), GUILayout.Width(88f)))
         {
             _spawnSide = side;
         }
@@ -596,18 +625,18 @@ internal sealed class FunWindow
     private static void BehaviourRow(ref bool live)
     {
         GUILayout.BeginHorizontal();
-        GUILayout.Label(Localization.Loc.Get("spawn.mode"), UiSkin.Small, GUILayout.Width(82f));
+        GUILayout.Label(Localization.Loc.Get("spawn.mode"), UiSkin.Small, GUILayout.Width(90f));
 
         if (GUILayout.Button(Localization.Loc.Get("spawn.mode.stand"),
                 !live ? UiSkin.TabActive : UiSkin.Tab,
-                GUILayout.Height(24f), GUILayout.Width(120f)))
+                GUILayout.Height(30f), GUILayout.Width(134f)))
         {
             live = false;
         }
 
         if (GUILayout.Button(Localization.Loc.Get("spawn.mode.chase"),
                 live ? UiSkin.TabActive : UiSkin.Tab,
-                GUILayout.Height(24f), GUILayout.Width(120f)))
+                GUILayout.Height(30f), GUILayout.Width(134f)))
         {
             live = true;
         }
@@ -619,21 +648,21 @@ internal sealed class FunWindow
     private static void CountSlider(ref int value)
     {
         GUILayout.Label(Localization.Loc.Format("spawn.count", value), UiSkin.Small);
-        float slider = GUILayout.HorizontalSlider(value, 1f, 10f);
+        float slider = GUILayout.HorizontalSlider(value, 1f, 10f, GUILayout.Height(24f));
         value = Mathf.Clamp(Mathf.RoundToInt(slider), 1, 10);
     }
 
     private static void RadiusSlider(ref float value)
     {
         GUILayout.Label(Localization.Loc.Format("spawn.radius", value), UiSkin.Small);
-        float slider = GUILayout.HorizontalSlider(value, 2f, 20f);
+        float slider = GUILayout.HorizontalSlider(value, 2f, 20f, GUILayout.Height(24f));
         value = Mathf.Clamp(Mathf.Round(slider), 2f, 20f);
     }
 
     private void DistanceSlider(ref float value)
     {
         GUILayout.Label(Localization.Loc.Format("spawn.distance", value), UiSkin.Small);
-        float slider = GUILayout.HorizontalSlider(value, 3f, 20f);
+        float slider = GUILayout.HorizontalSlider(value, 3f, 20f, GUILayout.Height(24f));
         value = Mathf.Clamp(Mathf.Round(slider), 3f, 20f);
     }
 
@@ -727,23 +756,23 @@ internal sealed class FunWindow
     {
         GUILayout.BeginHorizontal();
 
-        GUILayout.Label(Localization.Loc.Get("window.amount"), UiSkin.Label, GUILayout.Width(54f));
+        GUILayout.Label(Localization.Loc.Get("window.amount"), UiSkin.Label, GUILayout.Width(68f));
 
-        float amount = GUILayout.HorizontalSlider(_amount, 0.05f, 1f, GUILayout.Height(18f));
+        float amount = GUILayout.HorizontalSlider(_amount, 0.05f, 1f, GUILayout.Height(22f));
         _amount = Mathf.Clamp(amount, 0.05f, 1f);
 
-        GUILayout.Label($"{Mathf.RoundToInt(_amount * 100f)}%", UiSkin.Label, GUILayout.Width(44f));
+        GUILayout.Label($"{Mathf.RoundToInt(_amount * 100f)}%", UiSkin.Label, GUILayout.Width(54f));
 
         GUILayout.EndHorizontal();
 
         GUILayout.BeginHorizontal();
 
-        if (GUILayout.Button(Localization.Loc.Get("window.random"), UiSkin.Button, GUILayout.Height(26f)))
+        if (GUILayout.Button(Localization.Loc.Get("window.random"), UiSkin.Button, GUILayout.Height(34f)))
         {
             FireRandom();
         }
 
-        if (GUILayout.Button(Localization.Loc.Get("window.unstick_all"), UiSkin.Button, GUILayout.Height(26f)))
+        if (GUILayout.Button(Localization.Loc.Get("window.unstick_all"), UiSkin.Button, GUILayout.Height(34f)))
         {
             UnstickAll();
         }
@@ -753,7 +782,7 @@ internal sealed class FunWindow
 
         string line = _notice.Length > 0 ? _notice : _hoverHint;
         GUILayout.Label(line.Length > 0 ? line : Localization.Loc.Get("window.amount_hint"), UiSkin.Hint,
-            GUILayout.Height(30f));
+            GUILayout.Height(38f));
 
         GUILayout.BeginVertical();
         var recent = Plugin.Runner.Log.Reverse().Take(2).ToList();
