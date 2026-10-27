@@ -70,7 +70,8 @@ internal sealed class FunDirector
         }
 
         List<Prank> pool = PrankCatalog.All
-            .Where(p => p.DirectorSafe && p.Available && (settings.DirectorUseNastyPranks.Value || !p.Nasty))
+            .Where(p => p.DirectorSafe && p.Available && !p.Global &&
+                        (settings.DirectorUseNastyPranks.Value || !p.Nasty))
             .ToList();
 
         if (pool.Count == 0)

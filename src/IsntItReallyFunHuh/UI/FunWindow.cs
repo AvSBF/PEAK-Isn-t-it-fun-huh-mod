@@ -27,6 +27,19 @@ internal sealed class FunWindow
     private int _closedFrame = -1;
     private float _screenScale = 1f;
 
+    private string _itemFilter = string.Empty;
+    private string? _itemSelected;
+    private Vector2 _itemScroll;
+
+    private SpawnSide _spawnSide = SpawnSide.Front;
+    private float _spawnDistance = 6f;
+    private bool _scoutmasterLive;
+    private int _zombieCount = 2;
+    private float _zombieRadius = 6f;
+    private bool _zombieLive = true;
+    private int _skeletonCount = 2;
+    private float _skeletonRadius = 5f;
+
     public static bool IsOpen { get; private set; }
 
     /// <summary>True while the menu is open and on the frame it closes, so Escape never leaks into the game.</summary>
@@ -132,13 +145,17 @@ internal sealed class FunWindow
         _scroll = GUILayout.BeginScrollView(_scroll, false, false, GUIStyle.none,
             GUI.skin.verticalScrollbar, GUILayout.ExpandHeight(true));
 
-        if (_tab == PrankTab.Director)
+        switch (_tab)
         {
-            DrawDirector();
-        }
-        else
-        {
-            DrawPrankGrid();
+            case PrankTab.Director:
+                DrawDirector();
+                break;
+            case PrankTab.Spawn:
+                DrawSpawn();
+                break;
+            default:
+                DrawPrankGrid();
+                break;
         }
 
         GUILayout.EndScrollView();
@@ -180,28 +197,40 @@ internal sealed class FunWindow
         GUILayout.Label(Localization.Loc.Get("window.targets"), UiSkin.Label, GUILayout.Width(64f));
 
         if (GUILayout.Button(Localization.Loc.Get("window.target.all_but_me"),
-                _mode.Id == TargetMode.AllButMe.Id ? UiSkin.TabActive : UiSkin.Tab, GUILayout.Height(26f)))
+                _mode.Id == TargetMode.AllButMe.Id ? UiSkin.TabActive : UiSkin.Tab,
+                GUILayout.Height(26f), GUILayout.Width(100f)))
         {
             _mode = TargetMode.AllButMe;
         }
 
         if (GUILayout.Button(Localization.Loc.Get("window.target.everyone"),
-                _mode.Id == TargetMode.Everyone.Id ? UiSkin.TabActive : UiSkin.Tab, GUILayout.Height(26f)))
+                _mode.Id == TargetMode.Everyone.Id ? UiSkin.TabActive : UiSkin.Tab,
+                GUILayout.Height(26f), GUILayout.Width(88f)))
         {
             _mode = TargetMode.Everyone;
         }
 
         if (GUILayout.Button(Localization.Loc.Get("window.target.pick"),
-                _mode.NeedsPick ? UiSkin.TabActive : UiSkin.Tab, GUILayout.Height(26f)))
+                _mode.NeedsPick ? UiSkin.TabActive : UiSkin.Tab,
+                GUILayout.Height(26f), GUILayout.Width(70f)))
         {
             _mode = TargetMode.Picked;
+        }
+
+        if (GUILayout.Button(Localization.Loc.Get("window.target.aim"),
+                _mode.Id == TargetMode.Aimed.Id ? UiSkin.TabActive : UiSkin.Tab,
+                GUILayout.Height(26f), GUILayout.Width(92f)))
+        {
+            _mode = TargetMode.Aimed;
         }
 
         GUILayout.FlexibleSpace();
 
         int count = ResolveTargets(players).Count;
-        GUILayout.Label(Localization.Loc.Format("window.target.count", count), UiSkin.Small,
-            GUILayout.Width(96f));
+        string countText = _mode.Id == TargetMode.Aimed.Id && count == 0
+            ? Localization.Loc.Get("window.target.aim_none")
+            : Localization.Loc.Format("window.target.count", count);
+        GUILayout.Label(countText, UiSkin.Small, GUILayout.Width(112f));
 
         GUILayout.EndHorizontal();
     }
@@ -270,6 +299,7 @@ internal sealed class FunWindow
         TabButton(PrankTab.Status, "tab.status");
         TabButton(PrankTab.Prank, "tab.prank");
         TabButton(PrankTab.Item, "tab.item");
+        TabButton(PrankTab.Spawn, "tab.spawn");
         TabButton(PrankTab.Director, "tab.director");
 
         GUILayout.FlexibleSpace();
@@ -289,6 +319,13 @@ internal sealed class FunWindow
 
     private void DrawPrankGrid()
     {
+        if (_tab == PrankTab.Prank && ChickenPranks.IsActive)
+        {
+            GUILayout.Space(4f);
+            GUILayout.Label(Localization.Loc.Format("chicken.active", ChickenPranks.TargetCount),
+                UiSkin.Small);
+        }
+
         List<Prank> pranks = PrankCatalog.All.Where(p => p.Tab == _tab).ToList();
 
         for (int i = 0; i < pranks.Count; i += 2)
@@ -306,6 +343,11 @@ internal sealed class FunWindow
             }
 
             GUILayout.EndHorizontal();
+        }
+
+        if (_tab == PrankTab.Item)
+        {
+            DrawItemPicker();
         }
 
         GUILayout.Space(6f);
@@ -397,6 +439,290 @@ internal sealed class FunWindow
         }
     }
 
+    private void DrawSpawn()
+    {
+        GUILayout.Space(6f);
+        GUILayout.Label(Localization.Loc.Get("spawn.title"), UiSkin.Section);
+        GUILayout.Label(Localization.Loc.Get("spawn.subtitle"), UiSkin.Hint);
+
+        GUILayout.Space(8f);
+        GUILayout.Label(Localization.Loc.Get("spawn.scoutmaster"), UiSkin.Label);
+
+        GUILayout.BeginHorizontal();
+        GUILayout.Label(Localization.Loc.Get("spawn.side"), UiSkin.Small, GUILayout.Width(82f));
+        SideButton(SpawnSide.Front, "spawn.side.front");
+        SideButton(SpawnSide.Behind, "spawn.side.behind");
+        SideButton(SpawnSide.Left, "spawn.side.left");
+        SideButton(SpawnSide.Right, "spawn.side.right");
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+
+        DistanceSlider(ref _spawnDistance);
+        BehaviourRow(ref _scoutmasterLive);
+
+        if (GUILayout.Button(Localization.Loc.Get("spawn.scoutmaster.button"), UiSkin.Button,
+                GUILayout.Height(30f)))
+        {
+            SpawnScoutmasters();
+        }
+
+        GUILayout.Space(10f);
+        GUILayout.Label(Localization.Loc.Get("spawn.zombies"), UiSkin.Label);
+        CountSlider(ref _zombieCount);
+        RadiusSlider(ref _zombieRadius);
+        BehaviourRow(ref _zombieLive);
+
+        if (GUILayout.Button(Localization.Loc.Get("spawn.zombies.button"), UiSkin.Button,
+                GUILayout.Height(30f)))
+        {
+            SpawnZombies();
+        }
+
+        GUILayout.Space(10f);
+        GUILayout.Label(Localization.Loc.Get("spawn.skeletons"), UiSkin.Label);
+        CountSlider(ref _skeletonCount);
+        RadiusSlider(ref _skeletonRadius);
+
+        if (GUILayout.Button(Localization.Loc.Get("spawn.skeletons.button"), UiSkin.Button,
+                GUILayout.Height(30f)))
+        {
+            SpawnSkeletons();
+        }
+
+        GUILayout.Space(12f);
+        GUILayout.Label(Localization.Loc.Format("spawn.spawned", SpawnPranks.Count), UiSkin.Small);
+
+        if (GUILayout.Button(Localization.Loc.Get("spawn.cleanup.button"), UiSkin.Danger,
+                GUILayout.Height(28f), GUILayout.Width(250f)))
+        {
+            int removed = SpawnPranks.ClearAll();
+            Notice(Localization.Loc.Format("spawn.cleared", removed));
+        }
+
+        GUILayout.Label(Localization.Loc.Get("spawn.cleanup.hint"), UiSkin.Hint);
+    }
+
+    private void DrawItemPicker()
+    {
+        GUILayout.Space(12f);
+        GUILayout.Label(Localization.Loc.Get("items.title"), UiSkin.Section);
+
+        IReadOnlyList<string> items = ItemPranks.ItemNames();
+        if (items.Count == 0)
+        {
+            GUILayout.Label(Localization.Loc.Get("items.not_ready"), UiSkin.Hint);
+            return;
+        }
+
+        GUILayout.BeginHorizontal();
+        GUILayout.Label(Localization.Loc.Get("items.filter"), UiSkin.Small, GUILayout.Width(96f));
+        _itemFilter = GUILayout.TextField(_itemFilter, UiSkin.Field, GUILayout.Height(22f));
+        if (GUILayout.Button(Localization.Loc.Get("items.clear_filter"), UiSkin.Chip,
+                GUILayout.Height(22f), GUILayout.Width(56f)))
+        {
+            _itemFilter = string.Empty;
+        }
+
+        GUILayout.EndHorizontal();
+
+        List<string> matches = FilterItems(items);
+        if (matches.Count == 0)
+        {
+            GUILayout.Label(Localization.Loc.Get("items.none"), UiSkin.Small);
+        }
+        else
+        {
+            _itemScroll = GUILayout.BeginScrollView(_itemScroll, false, true, GUIStyle.none,
+                GUI.skin.verticalScrollbar, GUILayout.Height(104f));
+
+            const int columns = 3;
+            for (int i = 0; i < matches.Count; i += columns)
+            {
+                GUILayout.BeginHorizontal();
+                for (int column = 0; column < columns; column++)
+                {
+                    int index = i + column;
+                    if (index >= matches.Count)
+                    {
+                        GUILayout.Space(4f);
+                        GUILayout.Box(GUIContent.none, GUIStyle.none, GUILayout.Height(22f),
+                            GUILayout.ExpandWidth(true));
+                        continue;
+                    }
+
+                    string name = matches[index];
+                    bool selected = string.Equals(name, _itemSelected, System.StringComparison.Ordinal);
+                    if (GUILayout.Button(name, selected ? UiSkin.ChipOn : UiSkin.Chip,
+                            GUILayout.Height(22f), GUILayout.ExpandWidth(true)))
+                    {
+                        _itemSelected = name;
+                    }
+                }
+
+                GUILayout.EndHorizontal();
+            }
+
+            GUILayout.EndScrollView();
+        }
+
+        GUILayout.BeginHorizontal();
+        GUILayout.Label(_itemSelected != null
+                ? Localization.Loc.Format("items.selected", _itemSelected)
+                : Localization.Loc.Get("items.none"),
+            UiSkin.Small);
+
+        GUILayout.FlexibleSpace();
+
+        if (GUILayout.Button(Localization.Loc.Get("items.give"),
+                _itemSelected != null ? UiSkin.Button : UiSkin.ButtonDisabled,
+                GUILayout.Height(26f), GUILayout.Width(170f)))
+        {
+            GiveSelectedItem();
+        }
+
+        GUILayout.EndHorizontal();
+    }
+
+    private void SideButton(SpawnSide side, string key)
+    {
+        if (GUILayout.Button(Localization.Loc.Get(key),
+                _spawnSide == side ? UiSkin.TabActive : UiSkin.Tab,
+                GUILayout.Height(24f), GUILayout.Width(78f)))
+        {
+            _spawnSide = side;
+        }
+    }
+
+    private static void BehaviourRow(ref bool live)
+    {
+        GUILayout.BeginHorizontal();
+        GUILayout.Label(Localization.Loc.Get("spawn.mode"), UiSkin.Small, GUILayout.Width(82f));
+
+        if (GUILayout.Button(Localization.Loc.Get("spawn.mode.stand"),
+                !live ? UiSkin.TabActive : UiSkin.Tab,
+                GUILayout.Height(24f), GUILayout.Width(120f)))
+        {
+            live = false;
+        }
+
+        if (GUILayout.Button(Localization.Loc.Get("spawn.mode.chase"),
+                live ? UiSkin.TabActive : UiSkin.Tab,
+                GUILayout.Height(24f), GUILayout.Width(120f)))
+        {
+            live = true;
+        }
+
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+    }
+
+    private static void CountSlider(ref int value)
+    {
+        GUILayout.Label(Localization.Loc.Format("spawn.count", value), UiSkin.Small);
+        float slider = GUILayout.HorizontalSlider(value, 1f, 10f);
+        value = Mathf.Clamp(Mathf.RoundToInt(slider), 1, 10);
+    }
+
+    private static void RadiusSlider(ref float value)
+    {
+        GUILayout.Label(Localization.Loc.Format("spawn.radius", value), UiSkin.Small);
+        float slider = GUILayout.HorizontalSlider(value, 2f, 20f);
+        value = Mathf.Clamp(Mathf.Round(slider), 2f, 20f);
+    }
+
+    private void DistanceSlider(ref float value)
+    {
+        GUILayout.Label(Localization.Loc.Format("spawn.distance", value), UiSkin.Small);
+        float slider = GUILayout.HorizontalSlider(value, 3f, 20f);
+        value = Mathf.Clamp(Mathf.Round(slider), 3f, 20f);
+    }
+
+    private void SpawnScoutmasters()
+    {
+        List<Character> targets = ResolveTargets();
+        if (targets.Count == 0)
+        {
+            Notice(Localization.Loc.Get("spawn.no_target"));
+            return;
+        }
+
+        int spawned = SpawnPranks.Scoutmaster(targets, _spawnSide, _spawnDistance, _scoutmasterLive);
+        Notice(spawned > 0
+            ? Localization.Loc.Format("spawn.done", spawned)
+            : Localization.Loc.Get("spawn.failed"));
+    }
+
+    private void SpawnZombies()
+    {
+        List<Character> targets = ResolveTargets();
+        if (targets.Count == 0)
+        {
+            Notice(Localization.Loc.Get("spawn.no_target"));
+            return;
+        }
+
+        int spawned = SpawnPranks.Zombies(targets, _zombieCount, _zombieRadius, _zombieLive);
+        Notice(spawned > 0
+            ? Localization.Loc.Format("spawn.done", spawned)
+            : Localization.Loc.Get("spawn.failed"));
+    }
+
+    private void SpawnSkeletons()
+    {
+        List<Character> targets = ResolveTargets();
+        if (targets.Count == 0)
+        {
+            Notice(Localization.Loc.Get("spawn.no_target"));
+            return;
+        }
+
+        int spawned = SpawnPranks.Skeletons(targets, _skeletonCount, _skeletonRadius);
+        Notice(spawned > 0
+            ? Localization.Loc.Format("spawn.done", spawned)
+            : Localization.Loc.Get("spawn.failed"));
+    }
+
+    private List<string> FilterItems(IReadOnlyList<string> items)
+    {
+        string filter = _itemFilter.Trim();
+        if (filter.Length == 0)
+        {
+            return items.ToList();
+        }
+
+        return items
+            .Where(name => name.IndexOf(filter, System.StringComparison.OrdinalIgnoreCase) >= 0)
+            .ToList();
+    }
+
+    private void GiveSelectedItem()
+    {
+        if (_itemSelected == null)
+        {
+            return;
+        }
+
+        List<Character> targets = ResolveTargets();
+        if (targets.Count == 0)
+        {
+            Notice(Localization.Loc.Get("window.target.none"));
+            return;
+        }
+
+        int given = 0;
+        foreach (Character target in targets)
+        {
+            if (ItemPranks.Give(target, _itemSelected))
+            {
+                given++;
+            }
+        }
+
+        Notice(given > 0
+            ? Localization.Loc.Format("items.given", _itemSelected, given)
+            : Localization.Loc.Get("window.failed"));
+    }
+
     private void DrawFooter()
     {
         GUILayout.BeginHorizontal();
@@ -447,12 +773,12 @@ internal sealed class FunWindow
     private void FireRandom()
     {
         List<Prank> pool = PrankCatalog.All
-            .Where(p => p.Tab == _tab && p.Available && !p.Nasty)
+            .Where(p => p.Tab == _tab && p.Available && !p.Nasty && !p.Global)
             .ToList();
 
         if (pool.Count == 0)
         {
-            pool = PrankCatalog.All.Where(p => p.Available && !p.Nasty).ToList();
+            pool = PrankCatalog.All.Where(p => p.Available && !p.Nasty && !p.Global).ToList();
         }
 
         if (pool.Count == 0)
@@ -490,6 +816,12 @@ internal sealed class FunWindow
                 .ToList();
         }
 
+        if (_mode.Id == TargetMode.Aimed.Id)
+        {
+            Character? aimed = PlayerRegistry.FindAimed();
+            return aimed != null ? new List<Character> { aimed } : new List<Character>();
+        }
+
         if (_mode.Id == TargetMode.Everyone.Id)
         {
             return players.ToList();
@@ -504,6 +836,22 @@ internal sealed class FunWindow
         if (!prank.Available)
         {
             Notice(Localization.Loc.Get("window.host_only"));
+            return;
+        }
+
+        if (prank.Global)
+        {
+            _confirmId = null;
+            int fired = Plugin.Runner.RunGlobal(prank, _amount);
+            if (fired == 0)
+            {
+                Notice(Localization.Loc.Get("window.failed"));
+            }
+            else if (prank.Id == "chicken_off" && !Photon.Pun.PhotonNetwork.IsMasterClient)
+            {
+                Notice(Localization.Loc.Get("chicken.guest_cancel"));
+            }
+
             return;
         }
 

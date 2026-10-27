@@ -4,14 +4,14 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>morluto.IsntItReallyFunHuh</AssemblyName>
     <AssemblyTitle>Isn't it really fun, huh?</AssemblyTitle>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
 
   <!-- ThunderPipe properties -->
   <PropertyGroup>
     <IsThunderstorePackable>true</IsThunderstorePackable>
     <ThunderstoreName>Isnt_It_Really_Fun_Huh</ThunderstoreName>
-    <ThunderstoreDescription>A client-side prank console for private PEAK lobbies. Prank everyone, everyone but you, or hand-picked scouts using statuses, physics, warps, items and a sarcastic auto-director. Only the prankster needs the mod.</ThunderstoreDescription>
+    <ThunderstoreDescription>A client-side prank console for private PEAK lobbies. Prank everyone, everyone but you, hand-picked scouts, or the scout under your crosshair using statuses, physics, warps, items, spawned monsters, a chicken illusion and a sarcastic auto-director. Only the prankster needs the mod.</ThunderstoreDescription>
     <!--
       Communities and package categories metadata for publishing with ThunderPipe.
       Communities: https://thunderstore.io/api/experimental/community/

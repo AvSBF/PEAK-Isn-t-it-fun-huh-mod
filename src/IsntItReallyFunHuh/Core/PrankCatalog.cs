@@ -32,7 +32,8 @@ internal static class PrankCatalog
     }
 
     private static void Add(string id, PrankTab tab, System.Action<Character, float> execute,
-        bool nasty = false, bool hostOnly = false, bool usesAmount = false, bool directorSafe = true)
+        bool nasty = false, bool hostOnly = false, bool usesAmount = false, bool directorSafe = true,
+        bool global = false)
     {
         var prank = new Prank(id, tab, execute)
         {
@@ -40,6 +41,7 @@ internal static class PrankCatalog
             HostOnly = hostOnly,
             UsesAmount = usesAmount,
             DirectorSafe = directorSafe,
+            Global = global,
         };
 
         All.Add(prank);
@@ -67,7 +69,10 @@ internal static class PrankCatalog
         Add("launch", PrankTab.Prank, (c, a) => BodyPranks.Launch(c, a), usesAmount: true);
         Add("warp_to_me", PrankTab.Prank, (c, _) => BodyPranks.WarpToMe(c));
         Add("warp_random", PrankTab.Prank, (c, _) => BodyPranks.WarpToRandom(c));
-        Add("warp_sky", PrankTab.Prank, (c, a) => BodyPranks.WarpUp(c, a), usesAmount: true, directorSafe: false);
+        Add("warp_sky", PrankTab.Prank, (c, a) => BodyPranks.WarpSkyReal(c, a), usesAmount: true, directorSafe: false);
+        Add("warp_sky_fake", PrankTab.Prank, (c, a) => BodyPranks.WarpSkyFake(c, a), usesAmount: true, directorSafe: false);
+        Add("chicken", PrankTab.Prank, (c, _) => ChickenPranks.Activate(c), directorSafe: false);
+        Add("chicken_off", PrankTab.Prank, (_, _) => ChickenPranks.Cancel(), global: true, directorSafe: false);
         Add("glue", PrankTab.Prank, (c, _) => StatusPranks.Glue(c), directorSafe: false);
         Add("unstick", PrankTab.Prank, (c, _) => StatusPranks.Unstick(c), directorSafe: false);
         Add("drop", PrankTab.Prank, (c, _) => BodyPranks.DropHeld(c));
@@ -85,5 +90,7 @@ internal static class PrankCatalog
         Add("gift_balloon", PrankTab.Item, (c, _) => ItemPranks.Balloon(c));
         Add("gift_jetpack", PrankTab.Item, (c, _) => ItemPranks.Jetpack(c), directorSafe: false);
         Add("gift_bomb", PrankTab.Item, (c, _) => ItemPranks.Explosive(c), nasty: true);
+        Add("clear_inventory", PrankTab.Item, (c, _) => ItemPranks.ClearInventory(c), nasty: true,
+            directorSafe: false);
     }
 }

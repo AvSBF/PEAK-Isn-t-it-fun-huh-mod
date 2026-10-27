@@ -37,6 +37,7 @@ internal static class UiSkin
     public static GUIStyle Danger = null!;
     public static GUIStyle Chip = null!;
     public static GUIStyle ChipOn = null!;
+    public static GUIStyle Field = null!;
 
     public static Texture2D AccentTexture => _accent;
     public static Texture2D LineTexture => _line;
@@ -128,6 +129,19 @@ internal static class UiSkin
         Chip = ButtonStyle(_panel, _panelHover, Text, 11, FontStyle.Normal);
         ChipOn = ButtonStyle(_chipOn, _chipOn, Text, 11, FontStyle.Bold);
 
+        Field = new GUIStyle(GUI.skin.textField)
+        {
+            fontSize = 11,
+            alignment = TextAnchor.MiddleLeft,
+            border = new RectOffset(0, 0, 0, 0),
+            padding = new RectOffset(8, 8, 4, 4),
+            margin = new RectOffset(2, 2, 2, 2),
+            normal = { background = _panel, textColor = Text },
+            hover = { background = _panelHover, textColor = Text },
+            active = { background = _panelHover, textColor = Text },
+            focused = { background = _panelHover, textColor = Text },
+        };
+
         if (_font != null)
         {
             foreach (GUIStyle style in AllStyles())
@@ -171,6 +185,7 @@ internal static class UiSkin
         yield return Danger;
         yield return Chip;
         yield return ChipOn;
+        yield return Field;
     }
 
     private static GUIStyle ButtonStyle(Texture2D normal, Texture2D hover, Color color, int size, FontStyle fontStyle)

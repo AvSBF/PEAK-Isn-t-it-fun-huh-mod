@@ -36,14 +36,12 @@ public partial class Plugin : BaseUnityPlugin
         Instance = this;
 
         Settings = new ModConfig(Config);
-        Localization.Loc.Configure(Settings.Language.Value);
         PrankCatalog.Validate();
 
         Runner = new PrankRunner();
         Director = new FunDirector();
         Window = new FunWindow();
 
-        Settings.Language.SettingChanged += OnLanguageChanged;
         Runner.Applied += OnPrankApplied;
         SceneManager.sceneLoaded += OnSceneLoaded;
 
@@ -53,11 +51,6 @@ public partial class Plugin : BaseUnityPlugin
         _harmony.PatchAll(typeof(PauseBlockPatch));
 
         Log.LogInfo($"Isn't it really fun, huh? loaded. Press {Settings.ToggleKey.Value} to open the menu.");
-    }
-
-    private static void OnLanguageChanged(object sender, System.EventArgs args)
-    {
-        Localization.Loc.Configure(Settings.Language.Value);
     }
 
     private static void OnPrankApplied(Prank prank, int count)
@@ -72,6 +65,8 @@ public partial class Plugin : BaseUnityPlugin
     {
         Window.Close();
         Director.ResetTimer();
+        Pranks.SpawnPranks.ForgetAll();
+        Pranks.ChickenPranks.Reset();
     }
 
     private void Update()
@@ -84,6 +79,7 @@ public partial class Plugin : BaseUnityPlugin
 
         Window.Tick();
         Director.Tick(Runner);
+        Pranks.ChickenPranks.Tick();
         Captions.Tick();
     }
 
@@ -96,7 +92,6 @@ public partial class Plugin : BaseUnityPlugin
     private void OnDestroy()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
-        Settings.Language.SettingChanged -= OnLanguageChanged;
         Runner.Applied -= OnPrankApplied;
 
         Window.Close();

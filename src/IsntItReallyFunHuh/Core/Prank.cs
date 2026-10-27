@@ -9,6 +9,7 @@ internal enum PrankTab
     Status,
     Prank,
     Item,
+    Spawn,
     Director,
 }
 
@@ -38,6 +39,9 @@ internal sealed class Prank
     /// <summary>May be picked by the Fun Director without extra settings.</summary>
     public bool DirectorSafe { get; init; } = true;
 
+    /// <summary>Runs once, ignores the target selection, and never appears in the director rotation.</summary>
+    public bool Global { get; init; }
+
     public string Label => Localization.Loc.Get("prank." + Id);
     public string Hint => Localization.Loc.Get("prank." + Id + ".hint");
     public bool Available => !HostOnly || Photon.Pun.PhotonNetwork.IsMasterClient;
@@ -57,6 +61,7 @@ internal readonly struct TargetMode
     public static TargetMode AllButMe => new("all_but_me", false);
     public static TargetMode Everyone => new("everyone", false);
     public static TargetMode Picked => new("pick", true);
+    public static TargetMode Aimed => new("aim", false);
 }
 
 internal sealed class PrankRunner
@@ -109,6 +114,28 @@ internal sealed class PrankRunner
 
         return applied;
     }
+
+    /// <summary>Fires a one-shot action (cancel buttons, cleanup) without requiring a target.</summary>
+    public int RunGlobal(Prank prank, float amount)
+    {
+        try
+        {
+            prank.Execute(Character.localCharacter, amount);
+            _log.Enqueue($"{DateTime.Now:HH:mm:ss}  {Localization.Loc.Format("log.applied", prank.Label, 1)}");
+            while (_log.Count > MaxLogEntries)
+            {
+                _log.Dequeue();
+            }
+
+            Applied?.Invoke(prank, 1);
+            return 1;
+        }
+        catch (Exception exception)
+        {
+            Plugin.Log.LogWarning($"Global prank '{prank.Id}' failed: {exception}");
+            return 0;
+        }
+    }
 }
 
 internal static class PlayerRegistry
@@ -160,5 +187,56 @@ internal static class PlayerRegistry
     public static bool IsDown(Character character)
     {
         return character.data != null && (character.data.dead || character.data.fullyPassedOut);
+    }
+
+    /// <summary>The scout the local player is currently aiming at, if any.</summary>
+    public static Character? FindAimed(float maxDistance = 40f, float maxAngle = 24f)
+    {
+        Character? local = Local;
+        MainCamera? camera = MainCamera.instance;
+        if (local == null || camera == null)
+        {
+            return null;
+        }
+
+        Transform eye = camera.transform;
+        Character? best = null;
+        float bestScore = float.MaxValue;
+
+        foreach (Character player in Players())
+        {
+            if (player == local)
+            {
+                continue;
+            }
+
+            Vector3 toPlayer = player.Center - eye.position;
+            float distance = toPlayer.magnitude;
+            if (distance > maxDistance)
+            {
+                continue;
+            }
+
+            float angle = Vector3.Angle(eye.forward, toPlayer);
+            if (angle > maxAngle)
+            {
+                continue;
+            }
+
+            if (HelperFunctions.LineCheck(eye.position, player.Center,
+                    HelperFunctions.LayerType.TerrainMap).transform != null)
+            {
+                continue;
+            }
+
+            float score = angle + distance * 0.15f;
+            if (score < bestScore)
+            {
+                best = player;
+                bestScore = score;
+            }
+        }
+
+        return best;
     }
 }

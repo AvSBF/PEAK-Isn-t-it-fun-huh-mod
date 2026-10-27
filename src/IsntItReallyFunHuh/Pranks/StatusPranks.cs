@@ -30,6 +30,13 @@ internal static class StatusPranks
             return;
         }
 
+        // The local client is the owner of its own statuses, so no RPC trick is needed.
+        if (target.IsLocal)
+        {
+            target.refs.afflictions.AddStatus(type, amount);
+            return;
+        }
+
         // The host can use PEAK's own status RPC, which touches nothing but the status bar.
         if (PhotonNetwork.IsMasterClient)
         {

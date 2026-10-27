@@ -24,6 +24,8 @@ internal static class ItemPranks
 
     private static readonly string[] JetpackKeywords = { "Jetpack" };
 
+    private static List<string>? _itemNames;
+
     public static void RandomGift(Character target)
     {
         Spawn(target, null);
@@ -47,6 +49,146 @@ internal static class ItemPranks
     public static void Jetpack(Character target)
     {
         Spawn(target, JetpackKeywords);
+    }
+
+    /// <summary>Hands a specific item prefab (for example "Jetpack") to the target.</summary>
+    public static bool Give(Character target, string prefabName)
+    {
+        if (string.IsNullOrWhiteSpace(prefabName) || target == null || target.photonView == null)
+        {
+            return false;
+        }
+
+        if (!PhotonNetwork.InRoom)
+        {
+            Plugin.Log.LogInfo("Cannot spawn an item outside of a Photon room.");
+            return false;
+        }
+
+        try
+        {
+            target.photonView.RPC("RPC_SpawnItemInHandMaster", RpcTarget.MasterClient, prefabName);
+            return true;
+        }
+        catch (Exception exception)
+        {
+            Plugin.Log.LogWarning($"Item spawn request failed for '{prefabName}': {exception.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Deletes the held item plus every hotbar, pocket and backpack slot. The host owns the
+    /// authoritative inventory, so the slot removals are routed through it.
+    /// </summary>
+    public static bool ClearInventory(Character target)
+    {
+        if (target == null || target.photonView == null)
+        {
+            return false;
+        }
+
+        if (!PhotonNetwork.InRoom)
+        {
+            Plugin.Log.LogInfo("Cannot clear an inventory outside of a Photon room.");
+            return false;
+        }
+
+        Rpc.Send(target, "DestroyHeldItemRpc");
+
+        Player? player = target.player;
+        PhotonView? inventoryView = player != null ? player.photonView : target.photonView;
+        if (inventoryView == null)
+        {
+            return false;
+        }
+
+        foreach (byte slot in new byte[] { 0, 1, 2, 3, 250 })
+        {
+            try
+            {
+                inventoryView.RPC("RPCRemoveItemFromSlot", RpcTarget.MasterClient, slot);
+            }
+            catch (Exception exception)
+            {
+                Plugin.Log.LogWarning($"Could not clear inventory slot {slot}: {exception.Message}");
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Every spawnable item prefab name known to the local database.</summary>
+    public static IReadOnlyList<string> ItemNames()
+    {
+        if (_itemNames != null)
+        {
+            return _itemNames;
+        }
+
+        var names = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        ItemDatabase? database;
+
+        try
+        {
+            database = ItemDatabase.Instance;
+        }
+        catch (Exception exception)
+        {
+            Plugin.Log.LogWarning($"Item database is not available yet: {exception.Message}");
+            return names;
+        }
+
+        if (database?.itemLookup != null)
+        {
+            foreach (KeyValuePair<ushort, Item> pair in database.itemLookup)
+            {
+                AddName(pair.Value);
+            }
+        }
+
+        if (names.Count == 0 && database?.Objects != null)
+        {
+            foreach (Item item in database.Objects)
+            {
+                AddName(item);
+            }
+        }
+
+        names.Sort(StringComparer.OrdinalIgnoreCase);
+        if (names.Count == 0)
+        {
+            // The asset database may still be loading; do not cache an empty result.
+            return names;
+        }
+
+        _itemNames = names;
+        return _itemNames;
+
+        void AddName(Item? item)
+        {
+            if (item == null)
+            {
+                return;
+            }
+
+            GameObject? prefab;
+            try
+            {
+                prefab = item.gameObject;
+            }
+            catch
+            {
+                return;
+            }
+
+            string name = prefab != null ? prefab.name : string.Empty;
+            if (!string.IsNullOrWhiteSpace(name) && seen.Add(name))
+            {
+                names.Add(name);
+            }
+        }
     }
 
     /// <summary>

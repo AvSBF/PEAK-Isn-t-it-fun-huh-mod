@@ -41,10 +41,11 @@ actions, so vanilla players see and feel everything without installing anything.
 
 The menu has three parts:
 
-- **Targets** — `Everyone but me`, `Everyone`, or `Pick scouts`.
+- **Targets** — `All but me`, `Everyone`, `Pick`, or `In front`.
   In pick mode, click one or more player chips. The counter shows how many will be hit.
+  `In front` aims at whichever scout is under your crosshair (up to 40 m, in a narrow cone).
 - **Amount** — scales status strength, fall duration, launch force and prank duration.
-- **Tabs** — `Statuses`, `Pranks`, `Items`, and the `Fun Director`.
+- **Tabs** — `Statuses`, `Pranks`, `Items`, `Spawns`, and the `Fun Director`.
 
 At the bottom there are two quick actions: `Random prank` (rolls a non-nasty prank from the
 current tab for the current targets) and `Unstick everyone` (releases glued or webbed scouts).
@@ -59,11 +60,24 @@ walk off a cliff mid-prank. Your scout does **not** become invulnerable.
 **Statuses** — poison, cold, heat, drowsiness, injury, hunger, spores, curse, chaos, mercy.
 
 **Pranks** — pass out, wake up, trip, launch, teleport to you, teleport to a random scout,
-teleport into the sky, glue in place, unstick, destroy the held item, send the Scoutmaster
-after someone, call the Scoutmaster off, kill, petrify, zombify.
+real or fake sky teleport, chicken illusion and its cancel button, glue in place, unstick,
+destroy the held item, send the Scoutmaster after someone, call the Scoutmaster off, kill,
+petrify, zombify.
 
-**Items** — put a random gift, food, a balloon, a jetpack, or something explosive into the
-target's hands. If they have no free slot, the item lands at their feet instead.
+**Items** — random gift, food, a balloon, a jetpack, or something explosive. Below the buttons
+is a searchable picker: type part of a name, click the item, then `Give to targets` to hand out
+that exact item. `Empty inventory` wipes the held item, hotbar, pockets and backpack.
+
+**Spawns** — a small scare factory aimed at the current targets:
+
+- **Scoutmaster** — pick front/behind/left/right and a distance, then choose `Stand still`
+  or `Chase`.
+- **Mushroom zombies** — count, spawn radius and behaviour.
+- **Skeletons** — count and radius.
+- **Remove all spawned NPCs** cleans up only the NPCs this mod created.
+
+Fake versions are frozen in place; live versions use PEAK's own AI. Spawned NPCs belong to
+the client that created them and disappear when the scene changes.
 
 **Fun Director** — turns the menu into an autopilot. Every 15–300 seconds it picks a random
 scout and a random prank, with optional nasty pranks and an option to include yourself.
@@ -84,7 +98,6 @@ The config file is created at `PEAK/BepInEx/config/morluto.IsntItReallyFunHuh.cf
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `Language` | `Auto` | Menu language: English or Russian. `Auto` follows the system language. |
 | `ToggleKey` | `F8` | Key that opens and closes the menu. |
 | `BlockGameplayInput` | `true` | Freeze movement, camera and interactions while the menu is open. |
 | `UiScale` | `1.0` | Menu scale, 0.7–1.6. |
@@ -102,6 +115,11 @@ Changes are applied immediately; no restart is needed for most settings.
   game's own kill feed/logs will show what happened.
 - Items are requested from the lobby host using PEAK's own spawn routine, so they work from
   any seat and behave exactly like normal loot.
+- Spawned Scoutmasters and zombies are owned by the client that created them. Their AI runs
+  on that client, so do not leave the lobby while a live one is chasing someone. Cleanup,
+  scene changes and leaving the room remove them.
+- Skeletons are local props. They appear for everyone through PEAK's own skeleton spawn RPC,
+  but they are not networked objects and cannot be cleaned up remotely.
 - Status effects are ignored in the Airport hub by the game itself. Start the run first.
 - Passed-out and dead scouts cannot be pranked meaningfully. Revive them first, then
   reconsider your choices.
@@ -109,10 +127,21 @@ Changes are applied immediately; no restart is needed for most settings.
 - No telemetry, no external connections, no data collection. The mod only calls PEAK's
   existing gameplay RPCs.
 
-## Localization
+### The chicken illusion
 
-English and Russian are included. The menu follows your system language automatically;
-you can force a language in the config file.
+PEAK already has a cannibalism hallucination: hungry scouts see other scouts as chickens.
+The mod borrows that exact mechanic, pushes every observer's hunger above the threshold and
+then filters who may be cannibalized, so only the chosen scouts turn into chickens.
+
+- Each observer must have the game's **Cannibalism** accessibility setting enabled. It is on
+  by default. Observers with it disabled will not see the illusion.
+- Chickens only appear when the observer looks at the scout from a normal nameplate distance
+  (about 8 m). It is a hallucination, not a model swap.
+- The chosen scout never sees themselves as a chicken.
+- `End chicken illusion` restores the original cannibalism flags and, when you are the host,
+  puts hunger back. As a guest you cannot lower other players' hunger, so the cancel instead
+  suppresses the illusion for everyone until observers eat or the scene changes. The menu
+  shows a note when that happens.
 
 ## Credits
 

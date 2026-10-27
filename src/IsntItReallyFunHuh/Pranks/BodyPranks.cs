@@ -53,10 +53,29 @@ internal static class BodyPranks
         Rpc.Send(target, "WarpPlayerRPC", point, true);
     }
 
-    public static void WarpUp(Character target, float amount)
+    /// <summary>Very high teleport with no way back. Gravity does the rest.</summary>
+    public static void WarpSkyReal(Character target, float amount)
     {
-        Vector3 point = target.Center + Vector3.up * PrankMath.Scale(amount, 10f, 70f);
+        Vector3 point = target.Center + Vector3.up * PrankMath.Scale(amount, 100f, 300f);
         Rpc.Send(target, "WarpPlayerRPC", point, true);
+    }
+
+    /// <summary>Shoots the scout up, then quietly puts them back where they stood.</summary>
+    public static void WarpSkyFake(Character target, float amount)
+    {
+        Vector3 origin = target.Center;
+        Vector3 point = origin + Vector3.up * PrankMath.Scale(amount, 100f, 300f);
+        Rpc.Send(target, "WarpPlayerRPC", point, true);
+        Plugin.Instance.StartCoroutine(ReturnTo(target, origin, 1.4f));
+    }
+
+    private static System.Collections.IEnumerator ReturnTo(Character target, Vector3 origin, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        if (target != null)
+        {
+            Rpc.Send(target, "WarpPlayerRPC", origin, true);
+        }
     }
 
     public static void DropHeld(Character target)

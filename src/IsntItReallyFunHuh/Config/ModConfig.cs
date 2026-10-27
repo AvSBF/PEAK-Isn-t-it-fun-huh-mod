@@ -6,7 +6,6 @@ namespace IsntItReallyFunHuh.Config;
 /// <summary>User-facing settings, all stored in BepInEx/config/morluto.IsntItReallyFunHuh.cfg.</summary>
 internal sealed class ModConfig
 {
-    public ConfigEntry<ModLanguage> Language { get; }
     public ConfigEntry<Key> ToggleKey { get; }
     public ConfigEntry<bool> BlockGameplayInput { get; }
     public ConfigEntry<float> UiScale { get; }
@@ -19,12 +18,6 @@ internal sealed class ModConfig
 
     public ModConfig(ConfigFile config)
     {
-        Language = config.Bind(
-            "General",
-            "Language",
-            ModLanguage.Auto,
-            "Menu language. Auto follows the game/OS language.");
-
         ToggleKey = config.Bind(
             "General",
             "ToggleKey",

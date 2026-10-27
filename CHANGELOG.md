@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.0
+
+Feature update.
+
+- New aimed target mode: `In front` picks the scout under your crosshair.
+- Item tab now has a searchable picker so you can give a specific item instead of a category.
+- New `Empty inventory` action: clears the held item, hotbar, pockets, backpack and temporary slot.
+- Fake and real sky teleports are now separate. The fake one returns the scout to their exact
+  original spot after a moment.
+- New chicken illusion: chosen scouts appear as chickens to nearby observers through PEAK's own
+  cannibalism hallucination, with a cancel button.
+- New `Spawns` tab: spawn Scoutmasters (side + distance), mushroom zombies and skeletons around
+  the current targets. Fake versions stand still, live versions chase, and a cleanup button
+  removes everything the mod created.
+- Statuses applied to yourself no longer use the sticky-joint workaround.
+- The menu is English only; the Russian translation and the `Language` setting were removed.
+- The Fun Director skips one-shot global actions.
+
 ## 1.0.0
 
 First release.
