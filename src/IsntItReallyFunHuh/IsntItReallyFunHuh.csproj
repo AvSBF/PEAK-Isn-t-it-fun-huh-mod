@@ -14,7 +14,7 @@
   <PropertyGroup>
     <IsThunderstorePackable>true</IsThunderstorePackable>
     <ThunderstoreName>Isnt_It_Really_Fun_Huh</ThunderstoreName>
-    <ThunderstoreDescription>A client-side prank console for private PEAK lobbies. Prank everyone, everyone but you, hand-picked scouts, or the scout under your crosshair using statuses, physics, warps, items, spawned monsters, a chicken illusion and a sarcastic auto-director. Only the prankster needs the mod.</ThunderstoreDescription>
+    <ThunderstoreDescription>Client-side prank console for private PEAK lobbies. Prank everyone, everyone but you, picked scouts or the scout in your crosshair using statuses, physics, warps, items, spawned monsters, a chicken illusion and more. Only the prankster needs it.</ThunderstoreDescription>
     <!--
       Communities and package categories metadata for publishing with ThunderPipe.
       Communities: https://thunderstore.io/api/experimental/community/
@@ -29,7 +29,7 @@
     and where they are packed to when building a Thunderstore package
   -->
   <ItemGroup>
-    <ModFile Include="$(TargetPath)" Destination="plugins/" />
+    <ModFile Include="$(TargetPath)" Destination="BepInEx/plugins/" />
   </ItemGroup>
 
   <!-- Thunderstore package metadata -->

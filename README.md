@@ -148,6 +148,31 @@ then filters who may be cannibalized, so only the chosen scouts turn into chicke
   suppresses the illusion for everyone until observers eat or the scene changes. The menu
   shows a note when that happens.
 
+## Building the release archive
+
+`build-release.ps1` builds everything and produces the exact zip that goes to Thunderstore:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build-release.ps1
+```
+
+- Builds `Release` and deploys the DLL to PEAK (pass `-SkipDeploy` to skip that).
+- Reads the version, package name, description and dependencies from the project files.
+- Fails early if the name, version or description would be rejected by Thunderstore.
+- Writes `Releases/AvSGames-Isnt_It_Really_Fun_Huh-<version>.zip` with this layout:
+
+```
+BepInEx/plugins/morluto.IsntItReallyFunHuh.dll
+CHANGELOG.md
+LICENSE
+README.md
+icon.png
+manifest.json
+```
+
+Upload that zip on the Thunderstore package page as-is. Bump `<Version>` in the csproj and add a
+`CHANGELOG.md` section before building a new release.
+
 ## Credits
 
 - **AvSGames** — idea, code and questionable sense of humor.

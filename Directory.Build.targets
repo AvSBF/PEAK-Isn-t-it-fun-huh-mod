@@ -53,14 +53,14 @@
       <_TargetDir>$([MSBuild]::NormalizeDirectory($(PEAKBepInExDir)))</_TargetDir>
     </PropertyGroup>
     <Message
-      Text="Deploy → @(ModFile -> '%(Destination)%(FileName)%(Extension)')"
+      Text="Deploy → $(PEAKGameRootDir)@(ModFile -> '%(Destination)%(FileName)%(Extension)')"
       Importance="High"
     />
     <Error
       Text="BepInEx directory '$(_TargetDir)' doesn't exist! Configure PEAKBepInExDir to point to a valid path in the Config.Build.user.props file."
       Condition="!Exists('$(_TargetDir)')"
     />
-    <Copy SourceFiles="@(ModFile)" DestinationFolder="$(_TargetDir)%(Destination)" />
+    <Copy SourceFiles="@(ModFile)" DestinationFolder="$(PEAKGameRootDir)%(Destination)" />
   </Target>
 
   <Target Name="MapModFilesForThunderPipe" AfterTargets="Build" BeforeTargets="ThunderPipePack">
